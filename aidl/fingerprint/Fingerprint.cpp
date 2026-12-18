@@ -70,8 +70,11 @@ Fingerprint::Fingerprint(std::shared_ptr<FingerprintConfig> config) : mConfig(st
             break;
         }
         if (!mDevice) {
-            ALOGE("Can't open any fingerprint HAL module");
+            // Some devices ship the FPC implementation as fingerprint.default.so.
+            mDevice = openFingerprintHal(nullptr, FINGERPRINT_HARDWARE_MODULE_ID);
+            if (mDevice) ALOGI("Opened default fingerprint HAL");
         }
+        if (!mDevice) ALOGE("Can't open any fingerprint HAL module");
     }
 
     std::string sensorTypeProp = mConfig->get<std::string>("type");
